@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compass — Hobart Youth Services</title>
+<style>
+  :root{--ink:#1c2620;--paper:#f6f3ec;--moss:#3f5d4a;--moss-deep:#2b4233;--rust:#c1602f;--gold:#d8a44b;--slate:#5b6b6e;--line:#d8d2c4;--card:#ffffff;--serif:"Source Serif Pro",Georgia,"Times New Roman",serif;--display:"Fraunces",Georgia,serif;--mono:"JetBrains Mono","Courier New",monospace;}
+  *{box-sizing:border-box;}html,body{margin:0;padding:0;}
+  body{background:var(--paper);color:var(--ink);font-family:var(--serif);line-height:1.5;-webkit-font-smoothing:antialiased;}
+  header{padding:2.2rem 1.5rem 1.5rem;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(135deg,transparent,transparent 38px,rgba(63,93,74,0.045) 38px,rgba(63,93,74,0.045) 76px),var(--paper);}
+  .eyebrow{font-family:var(--mono);text-transform:uppercase;letter-spacing:0.18em;font-size:0.7rem;color:var(--moss);display:flex;align-items:center;gap:0.6rem;margin-bottom:0.6rem;}
+  .eyebrow::before{content:"";width:18px;height:2px;background:var(--rust);display:inline-block;}
+  h1{font-family:var(--display);font-weight:700;font-size:clamp(2.1rem,6vw,3.4rem);margin:0 0 0.4rem;letter-spacing:-0.01em;line-height:1.05;}
+  h1 em{font-style:italic;color:var(--moss-deep);}
+  .subtitle{max-width:46ch;color:var(--slate);font-size:1rem;margin:0 0 1.4rem;}
+  .search-row{display:flex;gap:0.6rem;flex-wrap:wrap;}
+  #search{flex:1 1 220px;font-family:var(--serif);font-size:1rem;padding:0.75rem 1rem;border:2px solid var(--ink);background:var(--card);border-radius:2px;color:var(--ink);}
+  #search:focus{outline:3px solid var(--gold);outline-offset:1px;}
+  #search::placeholder{color:#9aa39a;font-style:italic;}
+  .toggle-emergency{font-family:var(--mono);font-size:0.75rem;text-transform:uppercase;letter-spacing:0.08em;border:2px solid var(--rust);color:var(--rust);background:transparent;padding:0.7rem 1rem;cursor:pointer;border-radius:2px;transition:0.15s;}
+  .toggle-emergency.active,.toggle-emergency:hover{background:var(--rust);color:var(--paper);}
+  nav.cats{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:0.8rem 1.5rem;display:flex;gap:0.5rem;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;}
+  nav.cats::-webkit-scrollbar{height:4px;}
+  nav.cats::-webkit-scrollbar-thumb{background:var(--line);}
+  .chip{flex:0 0 auto;font-family:var(--mono);font-size:0.72rem;letter-spacing:0.05em;text-transform:uppercase;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);padding:0.5rem 0.85rem;border-radius:999px;cursor:pointer;white-space:nowrap;transition:0.15s;display:flex;align-items:center;gap:0.4rem;}
+  .chip .count{font-size:0.65rem;opacity:0.55;}
+  .chip.active{background:var(--moss-deep);border-color:var(--moss-deep);color:var(--paper);}
+  .chip.active .count{opacity:0.8;}
+  main{padding:1.5rem;max-width:1100px;margin:0 auto;}
+  .results-meta{font-family:var(--mono);font-size:0.75rem;color:var(--slate);text-transform:uppercase;letter-spacing:0.08em;margin:0.4rem 0 1.2rem;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem;}
+  .card{background:var(--card);border:1.5px solid var(--ink);border-radius:3px;padding:1.1rem 1.2rem 1.2rem;display:flex;flex-direction:column;gap:0.55rem;box-shadow:3px 3px 0 rgba(28,38,32,0.06);}
+  .card-tags{display:flex;flex-wrap:wrap;gap:0.3rem;margin-bottom:0.1rem;}
+  .tag{font-family:var(--mono);font-size:0.6rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--moss-deep);background:rgba(63,93,74,0.1);padding:0.15rem 0.45rem;border-radius:3px;}
+  .card h3{font-family:var(--display);font-size:1.18rem;margin:0;line-height:1.2;color:var(--ink);}
+  .card .blurb{font-size:0.92rem;color:#3a4640;margin:0;}
+  .card .meta{font-family:var(--mono);font-size:0.78rem;color:var(--slate);display:flex;flex-direction:column;gap:0.2rem;margin-top:0.2rem;padding-top:0.5rem;border-top:1px dashed var(--line);}
+  .card .meta span.icon{display:inline-block;width:1.2em;}
+  .no-results{grid-column:1/-1;text-align:center;padding:3rem 1rem;color:var(--slate);font-style:italic;}
+  footer{border-top:2px solid var(--ink);padding:1.5rem;font-family:var(--mono);font-size:0.72rem;color:var(--slate);text-align:center;line-height:1.8;}
+  @media(prefers-reduced-motion:reduce){*{transition:none !important;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">A field guide, not a phone book</div>
+  <h1>Find what you<br><em>actually</em> need.</h1>
+  <p class="subtitle">Free and low-cost services for young people in greater Hobart — health, food, housing, money, things to do, and people who'll listen.</p>
+  <div class="search-row">
+    <input type="text" id="search" placeholder='Try "food tonight", "free GP", "LGBTQIA+", "family violence"…' autocomplete="off">
+    <button class="toggle-emergency" id="emergencyToggle">⚡ Crisis right now</button>
+  </div>
+</header>
+<nav class="cats" id="catNav"></nav>
+<main>
+  <p class="results-meta" id="resultsMeta"></p>
+  <div class="grid" id="grid"></div>
+</main>
+<footer>
+  Built as a starting map, not the whole territory — services open, close, and change hours.<br>
+  Always double-check details before turning up. Something wrong or missing? This needs a custodian.
+</footer>
+<script>
+const DATA = [
+  // CRISIS
+  {name:"Kids Helpline",cats:["crisis"],tags:["24/7","phone & web chat","ages 5-25","anonymous"],blurb:"Free, confidential counselling by phone or webchat any time. Anonymous if you want.",phone:"1800 55 1800",web:"kidshelpline.com.au"},
+  {name:"Lifeline",cats:["crisis"],tags:["24/7","phone & text"],blurb:"Crisis support and suicide prevention 24/7. Text 0477 13 11 14 if a call feels like too much.",phone:"13 11 14",web:"lifeline.org.au"},
+  {name:"1800RESPECT",cats:["crisis","family-violence"],tags:["24/7","family & sexual violence","phone & chat"],blurb:"National 24/7 counselling, information, and referral for anyone affected by family, domestic, or sexual violence. Confidential.",phone:"1800 737 732",web:"1800respect.org.au"},
+  {name:"Safe at Home — Family Violence Response",cats:["crisis","family-violence"],tags:["24/7","police-linked","safety planning"],blurb:"Tasmania's family violence response — victim-survivors stay in the home while perpetrators are removed. Call 000 in an emergency. The 24hr referral line coordinates ongoing safety responses.",phone:"1800 633 937 (24hr referral)"},
+  {name:"Housing Connect",cats:["housing","crisis"],tags:["central intake","all ages","statewide"],blurb:"The single front door to homelessness and housing services in Tasmania — emergency accommodation, social housing applications, private rental assistance. Always start here.",phone:"1800 800 588",web:"housingconnect.org.au"},
+  {name:"Safe Space (Hobart City Mission)",cats:["crisis","housing","food"],tags:["24hr","open day program","referral-only nights"],blurb:"24-hour service for people sleeping rough or close to it. Day program is open-door — food, warmth, somewhere to be, and service links. Night beds require a Housing Connect referral.",phone:"(03) 6210 9000",web:"hobartcitymission.org.au"},
+
+  // HEALTH
+  {name:"The Link Youth Health Service",cats:["health","drug-alcohol","social"],tags:["12-25","free & confidential","GP on site","walk-ins"],blurb:"Free, confidential health hub for young people — GPs, nurses, sexual health, mental health, drug and alcohol counselling. Walk-ins welcome. Also home to headspace Hobart.",address:"57 Liverpool St, Hobart",phone:"(03) 6231 2927",web:"thelink.org.au"},
+  {name:"headspace Hobart",cats:["health","social"],tags:["12-25","mental health","groups & 1:1"],blurb:"Mental health, general health, work and study support for 12-25s. Has a Youth Reference Group (YRG) that meets fortnightly if you want to help shape how the service runs.",address:"57 Liverpool St, Hobart",phone:"(03) 6173 5008",web:"headspace.org.au/headspace-centres/hobart"},
+  {name:"Youth Assist — Clarence (Eastern Shore)",cats:["health","social"],tags:["12-24","eastern shore","walk-in Fri 2-5pm"],blurb:"Free, confidential health and wellbeing service at Rosny Park. Walk-in Fridays 2-5pm; appointments Thursdays 2-5pm. Drug, alcohol, headspace counselling, housing, Centrelink, and emergency fund info.",address:"16-22 Bayfield St, Rosny Park",phone:"(03) 6247 1230"},
+  {name:"Women's Health Tasmania",cats:["health","counselling","social"],tags:["free & low cost","counselling","groups","workshops","North Hobart"],blurb:"Free and low-cost activities, weekly groups, workshops, short-term counselling (in person, phone, or video) and health promotion for women. Genuinely welcoming and non-clinical in feel.",web:"womenshealthtas.org.au"},
+  {name:"CanTeen",cats:["health","social"],tags:["12-24","cancer support","peer connection"],blurb:"For young people aged 12-24 living with, through, or beyond cancer — their own or a family member's. Counselling, peer connection, and practical support.",address:"146 Harrington St, Hobart",phone:"(03) 6200 5551",web:"canteen.org.au"},
+  {name:"Bulk-billing GPs — how to find one",cats:["health"],tags:["bulk billed","tool","verify regularly"],blurb:"Bulk-billing availability changes constantly in Tas. Use healthdirect's Service Finder filtered to 'bulk billing' + Hobart, or ask The Link or headspace — they often know which clinics currently have capacity for new young patients.",web:"healthdirect.gov.au/australian-health-services"},
+  {name:"Hobart Community Legal Service",cats:["health","financial"],tags:["free legal advice","fines, Centrelink, tenancy","youth-friendly"],blurb:"Free legal advice and casework — fines, Centrelink disputes, tenancy issues, family violence, and criminal matters. Often the missing piece when a problem has a legal tangle underneath.",phone:"(03) 6223 2500",web:"hobartlegal.org.au"},
+
+  // SEXUAL & REPRODUCTIVE HEALTH
+  {name:"Family Planning Tasmania",cats:["sexual-health","health"],tags:["Glenorchy","contraception","STI","abortion info","bulk bill conditions"],blurb:"Specialist sexual and reproductive health care — contraception, STI testing, pregnancy options counselling (non-directive, all options), abortion referral and medical termination support. Bulk billing available with conditions. Mon-Fri 9-4:45.",address:"421 Main Rd, Glenorchy",phone:"(03) 6273 9117",web:"fpt.org.au"},
+  {name:"Abortion access in Tasmania",cats:["sexual-health","health"],tags:["medical & surgical","FPT & some GPs","financial hardship support"],blurb:"Medical terminations available through Family Planning Tasmania and some GPs. Surgical terminations via FPT and private providers. Financial hardship support for out-of-pocket costs is available through Women's Health Tasmania and The Link — ask either organisation directly.",web:"fpt.org.au"},
+  {name:"Tasmanian Sexual Health Service",cats:["sexual-health","health"],tags:["free","no Medicare card needed","STI testing & treatment"],blurb:"Free sexual health checks, STI treatment, and contraception advice. No referral, no Medicare card required. Phone ahead to confirm current walk-in times.",address:"37 Walker St, Hobart",phone:"(03) 6166 2766"},
+  {name:"The Bubble Hobart",cats:["sexual-health","health"],tags:["women's health","specialist GP","Hobart CBD"],blurb:"Specialist GP clinic focused on women's sexual, reproductive, physical, and mental wellbeing — opened in Hobart in 2022. A welcoming, purpose-built environment.",web:"thebubbletasmania.com.au"},
+
+  // DRUG & ALCOHOL
+  {name:"The Hive Counselling",cats:["drug-alcohol","health","counselling"],tags:["free","AOD counselling","family support","formerly Holyoake Tasmania"],blurb:"Free alcohol and other drug counselling — individual and group, including for family members affected by someone else's use. Formerly known as Holyoake Tasmania.",phone:"(03) 6231 0959",web:"holyoake.com.au"},
+  {name:"Anglicare Glenorchy Illicit Drug Service (GIDS)",cats:["drug-alcohol","health"],tags:["12-25","Glenorchy & north","free"],blurb:"Free counselling for young people 12-25 who use alcohol or other drugs, plus support for family members and friends. Covers areas north of Creek Rd New Town including Bridgewater and Derwent Valley.",address:"406 Main Rd, Glenorchy",phone:"(03) 6213 3636",web:"anglicare-tas.org.au"},
+  {name:"Alcohol & Drug Information Service (ADIS)",cats:["drug-alcohol","crisis"],tags:["24/7","phone","anonymous","no appointment"],blurb:"24/7 telephone information, counselling, and referral for people who use drugs or alcohol and for their families. Anonymous, free, no appointment needed.",phone:"1800 811 994"},
+  {name:"Needle & Syringe Program (NSP)",cats:["drug-alcohol","health"],tags:["anonymous","harm reduction","naloxone kits"],blurb:"Free, anonymous sterile equipment, disposal, and naloxone (overdose-reversal) training and take-home kits. Available through pharmacy NSP sites across Hobart — no judgement, no questions.",web:"health.tas.gov.au (search 'needle syringe program')"},
+  {name:"ATDC — Alcohol Tobacco & other Drugs Council",cats:["drug-alcohol"],tags:["directory","find any AOD service in Tas"],blurb:"Peak body with an up-to-date directory of every AOD service in Tasmania — useful if you need something specific like residential rehab, a culturally specific program, or a family-focused service.",web:"atdc.org.au"},
+
+  // FAMILY VIOLENCE & SEXUAL ASSAULT
+  {name:"SASS — Sexual Assault Support Service",cats:["family-violence","counselling","crisis"],tags:["free","trauma-informed","all genders","24/7 crisis line","Bathurst St"],blurb:"Free, confidential, trauma-informed counselling and crisis support for anyone affected by sexual violence — victim-survivors, families, and supporters of any gender. 24/7 crisis line.",address:"114 Bathurst St, Hobart",phone:"1800 697 877",web:"sass.org.au"},
+  {name:"Engender Equality",cats:["family-violence","counselling"],tags:["free","intimate partner violence","medium to long-term","all genders","outreach"],blurb:"Free, confidential medium to long-term post-crisis support for people in or who have been in an abusive relationship. Therapeutic and practical support; outreach available. Also runs specialist LGBTIQA+ family violence counselling with Working It Out.",web:"engenderequality.org.au"},
+  {name:"Hobart Women's Shelter",cats:["family-violence","housing","crisis"],tags:["emergency","women & children"],blurb:"Emergency accommodation and support for women and children fleeing family violence.",phone:"(03) 6273 8455"},
+  {name:"Mara House",cats:["family-violence","housing","crisis"],tags:["young women","emergency","life skills"],blurb:"Emergency accommodation specifically for young women, with a focus on developing practical life skills — budgeting, cooking, communication — alongside safety.",phone:"(03) 6231 2782"},
+  {name:"Jireh House",cats:["family-violence","housing"],tags:["women","accommodation"],blurb:"Crisis accommodation for women in the Hobart area.",phone:"(03) 6232 3850"},
+  {name:"McCombe House",cats:["family-violence","housing"],tags:["women","accommodation"],blurb:"Accommodation support for women in need in southern Tasmania.",phone:"(03) 6228 1099"},
+
+  // COUNSELLING
+  {name:"Relationships Australia Tasmania",cats:["counselling","health"],tags:["low cost or free","individual & couples","all identities","Hobart & outreach"],blurb:"Counselling, mediation, and family support — individual, couples (including same-gender), and families. LGBTIQA+ affirming. Fee relief and sliding scale available for low incomes.",web:"tas.relationships.org.au"},
+  {name:"Working It Out — LGBTIQA+ counselling",cats:["counselling","lgbtqia"],tags:["free","LGBTIQA+","Hobart, phone & video","individual & groups"],blurb:"Free, confidential counselling for LGBTIQA+ Tasmanians — individual sessions in Hobart, peer support volunteers, community groups, and specialist family violence counselling (in partnership with Engender Equality).",phone:"(03) 6231 1200",web:"workingitout.org.au"},
+  {name:"Women's Health Tasmania — free counselling",cats:["counselling","health"],tags:["free","short-term","phone, video or in person"],blurb:"Short-term counselling from a strengths-based, solutions-focused approach — phone, video, or in person at North Hobart. Non-clinical and genuinely accessible.",web:"womenshealthtas.org.au"},
+  {name:"MRC Tas — Phoenix Centre",cats:["counselling","multicultural"],tags:["free","torture & trauma","refugees & migrants","interpreters available"],blurb:"Free, confidential counselling for people who have fled persecution, torture, or war-related trauma — including natural therapies and suicide prevention. Accredited interpreters available.",web:"mrctas.org.au"},
+
+  // LGBTQIA+
+  {name:"Working It Out",cats:["lgbtqia","counselling","social"],tags:["free","LGBTIQA+","counselling, peer support, groups"],blurb:"Tasmania's sexuality, gender, and intersex support and advocacy service — individual counselling, peer support groups, community activities, and school or workplace education. Experienced with complex and intersecting identities.",phone:"(03) 6231 1200",web:"workingitout.org.au"},
+  {name:"OUTspace Hobart",cats:["lgbtqia","social"],tags:["young LGBTQIA+ people","peer support","Hobart"],blurb:"Peer support group for LGBTQIA+ young people in Hobart — a space to connect, share experiences, and be seen.",web:"search 'OUTspace Hobart'"},
+  {name:"Working It Out — families & friends",cats:["lgbtqia","counselling"],tags:["parents & families","Being Proud resource"],blurb:"Resources and support for parents, families, and friends of LGBTIQA+ Tasmanians. The 'Being Proud' guide is a practical starting point.",web:"workingitout.org.au"},
+
+  // MULTICULTURAL
+  {name:"Migrant Resource Centre Tasmania (MRC Tas)",cats:["multicultural","housing","education","financial"],tags:["settlement services","refugee & migrant","youth drop-in","employment","driving program"],blurb:"Settlement support for people from migrant and refugee backgrounds — youth work, health, employment assistance, driving program, and housing. The Multicultural Youth Tasmania (MYT) drop-in for 15-24s provides homework help, English support, and form-filling assistance.",web:"mrctas.org.au"},
+  {name:"Multicultural Council of Tasmania",cats:["multicultural","community","social"],tags:["cultural events","advocacy","Glenorchy hub"],blurb:"Peak body for multicultural communities in Tasmania — cultural events, advocacy, and manages the Multicultural Hub in Glenorchy as a community gathering space.",web:"mcot.org.au"},
+  {name:"Tasmanian Refugee Legal Service",cats:["multicultural","financial"],tags:["free legal","visa holders","refugee & asylum seeker"],blurb:"Free legal services for people of refugee background, humanitarian entrants, and people seeking asylum — visa matters, family violence, and access to justice.",web:"trls.org.au"},
+
+  // MEN'S HEALTH
+  {name:"Men's Resources Tasmania (MRT)",cats:["mens","health","social"],tags:["advocacy","referrals","coaching & mentoring","volunteer-run"],blurb:"Community-based not-for-profit supporting the wellbeing of men and boys in Tasmania — referral to male-friendly services, coaching and mentoring, workshops, and a voice for men in policy.",web:"mrtasmania.org"},
+  {name:"Tasmanian Men's Shed Association",cats:["mens","social","community"],tags:["hands-on","connection","multiple locations"],blurb:"Men's sheds across greater Hobart — hands-on projects, social connection, and looking after mental health without it feeling like a 'support service'. Multiple locations; find your closest on their website.",web:"tasmanianmensshed.org.au"},
+  {name:"MensLine Australia",cats:["mens","health","crisis"],tags:["24/7","free","phone & online"],blurb:"Free telephone and online counselling for men — relationships, mental health, family issues, or just someone to talk to. Available anytime.",phone:"1300 78 99 78",web:"mensline.org.au"},
+
+  // HOUSING
+  {name:"Amelie House (Vinnies / City Mission)",cats:["housing"],tags:["women 55+","transitional","Warwick St Hobart"],blurb:"Transitional housing for women aged 55+ at risk of homelessness or fleeing family violence — the former Bethlehem House site transformed in 2024-25, managed by Vinnies Tasmania and Hobart City Mission. 43 units.",phone:"(03) 6146 0508"},
+  {name:"Bethlehem House",cats:["housing","crisis"],tags:["men","emergency accommodation","Hobart"],blurb:"Emergency accommodation and support for men who are homeless or at risk in Hobart.",address:"29 Watchorn St, Hobart",phone:"(03) 6210 9000",web:"bethlehemhouse.org.au"},
+  {name:"Youth2Independence (Y2I)",cats:["housing"],tags:["16-24","up to 2 years","Campbell St Hobart","education-first"],blurb:"Transitional supported housing for 16-24 year olds — 26-bed facility on Campbell St, Hobart, close to transport and TAFE. Up to two years of supported independent living with an education-first model.",phone:"1800 800 588 (via Housing Connect)",web:"homestasmania.com.au"},
+  {name:"Youthcare (Anglicare)",cats:["housing","crisis"],tags:["young men 13-20","24/7 crisis","Moonah","self-refer by phone"],blurb:"24/7 crisis accommodation for young men aged 13-20 in southern Tasmania. Can self-refer by phone. Located in Moonah.",phone:"0437 164 922",web:"anglicare-tas.org.au/youthcare"},
+  {name:"AK Young Women's Emergency Accommodation",cats:["housing","crisis","family-violence"],tags:["young women","emergency"],blurb:"Emergency accommodation and individualised support for young women experiencing homelessness or leaving unsafe situations.",phone:"(03) 6272 7751 or 0418 134 221"},
+  {name:"Small Steps (Hobart City Mission)",cats:["housing"],tags:["young women under 25","with young child","supported accommodation"],blurb:"Supported accommodation for young women under 25 with a young child — provides a stable base alongside practical parenting and life-skills support.",web:"hobartcitymission.org.au/housing-and-family-support"},
+  {name:"Home Base",cats:["housing","education","crisis"],tags:["5-25","youth homelessness","rental subsidies","education coaching"],blurb:"Aims to end youth homelessness for people aged 5-25 — rental subsidies, educational coaching, family relationship support, and essential services links. Coaches embedded in crisis accommodation sites across greater Hobart keep young people connected to learning.",address:"Suite 1, Level 1, 175 Collins St, Hobart",phone:"1800 955 700",web:"homebasetas.org.au"},
+  {name:"Youth at Risk Centre (Hobart)",cats:["housing","crisis"],tags:["12-15","unaccompanied minors","temporary"],blurb:"Temporary accommodation and care for unaccompanied young people aged 12-15, focused on safe family reconnection or transition to stable housing.",web:"homestasmania.com.au"},
+
+  // FOOD
+  {name:"Hobart City Mission ER Food Van",cats:["food"],tags:["mobile","free meals & food packs","weekly locations"],blurb:"Mobile van delivering frozen meals, non-perishables, and cooking basics at set locations across southern Tasmania each week. Can also link you to clothing and household goods vouchers.",web:"hobartcitymission.org.au"},
+  {name:"Loui's Van",cats:["food","social"],tags:["nightly","free hot meals","CBD","conversation"],blurb:"Volunteer-run van serving hot meals, drinks, and a genuine conversation most evenings around Hobart's CBD. As much about connection as the food.",web:"search 'Loui's Van Hobart' for current locations"},
+  {name:"Vinnies Soup Van",cats:["food"],tags:["evenings","free","Hobart CBD"],blurb:"St Vincent de Paul's van doing the rounds of central Hobart in the evenings — soup, sandwiches, and basics, no questions asked."},
+  {name:"Neighbourhood Houses — food programs",cats:["food","community","social"],tags:["community-run","local hub","free/low cost meals & pantries"],blurb:"Most Neighbourhood Houses run some form of food access — community meals, pantries, or garden produce. Find your closest and ask what's on.",web:"neighbourhoodhouses.tas.gov.au"},
+  {name:"Community gardens",cats:["food","social"],tags:["volunteer for produce","outdoors","low-barrier"],blurb:"Several community gardens around greater Hobart let you volunteer in exchange for fresh produce. Ask your local Neighbourhood House which plots are active near you."},
+
+  // CLOTHING
+  {name:"City Mission Op Shops + Vouchers",cats:["clothing","financial"],tags:["vouchers via referral","low cost","multiple locations"],blurb:"Network of op shops across greater Hobart; people referred through Hobart City Mission can access clothing and bedding vouchers for free or heavily discounted items.",web:"hobartcitymission.org.au"},
+  {name:"Dress for Success Tasmania",cats:["clothing","financial"],tags:["interview & court clothing","styling advice"],blurb:"Free professional clothing and styling for job interviews, court appearances, or any situation where having the right outfit matters but the budget doesn't stretch.",web:"dressforsuccess.org (search Tasmania)"},
+  {name:"Salvos / Anglicare Op Shops",cats:["clothing"],tags:["low cost","everyday clothing","multiple locations"],blurb:"Multiple locations across Hobart, Glenorchy, and Moonah. Ask about hardship vouchers — they're not always advertised at the counter."},
+
+  // FINANCIAL
+  {name:"No Interest Loan Scheme (NILS)",cats:["financial"],tags:["interest-free","essentials","Good Shepherd"],blurb:"Interest-free loans for essential goods — fridges, washing machines, laptops for study, car repairs for work. Community organisations across Hobart can refer you.",web:"goodshep.org.au/services/nils"},
+  {name:"Saver Plus",cats:["financial","education"],tags:["matched savings","education costs"],blurb:"Save toward education costs and a partner organisation matches your savings dollar-for-dollar up to a cap — laptops, course fees, even driving lessons qualify. Genuinely underused.",web:"bsl.org.au/services/saver-plus"},
+  {name:"Anglicare Financial Counselling",cats:["financial"],tags:["free","debt & Centrelink","utility hardship"],blurb:"Free, confidential financial counselling — Centrelink debts, utility hardship, budgeting. You don't need to be in crisis to use it.",phone:"1800 243 232",web:"anglicare-tas.org.au"},
+  {name:"Utility hardship programs",cats:["financial"],tags:["bill relief","ask for hardship team explicitly"],blurb:"Aurora and most energy retailers have hardship programs that can pause disconnection and set manageable payment plans — but you need to ask specifically for the 'hardship team', not general support."},
+
+  // EDUCATION & EMPLOYMENT
+  {name:"Workskills Tasmania — Transition to Work",cats:["education","financial"],tags:["15-24","coaching","Hobart, Glenorchy, Rosny, Kingston, Bridgewater, Sorell & more"],blurb:"Free, one-on-one coaching to help young people 15-24 into work, apprenticeships, or education. Offices across southern Tasmania — the only provider of Transition to Work in the region.",phone:"(03) 6262 5400",web:"workskills.org.au"},
+  {name:"Home Base — education coaching",cats:["education","housing"],tags:["youth homelessness","school engagement","coaching in accommodation sites"],blurb:"Specialist coaches embedded in crisis and transitional accommodation across greater Hobart keep young people connected to learning while their housing stabilises.",web:"homebasetas.org.au"},
+  {name:"26TEN — adult literacy & numeracy",cats:["education"],tags:["free","any level","15+","confidential"],blurb:"Free, confidential literacy and numeracy support — reading, writing, maths, digital skills. Tasmania has some of the lowest literacy rates in the country; 26TEN exists specifically to remove the shame around asking for help.",web:"26ten.tas.gov.au"},
+  {name:"Mission Australia Disability Employment Services",cats:["education","financial"],tags:["disability/injury/health condition","workplace modifications","ongoing support"],blurb:"Helps people with disability, injury, or a health condition find and stay in work — including employer support, workplace modifications, wage subsidies, and adaptive technology funding.",web:"missionaustralia.com.au"},
+  {name:"MRC Tas Employment & Driving Programs",cats:["education","multicultural"],tags:["CALD","job-readiness","driving licence support"],blurb:"Employment coaching for people from multicultural backgrounds plus step-by-step support to get a Tasmanian driving licence — one of the most practical barriers to work for many people.",web:"mrctas.org.au"},
+
+  // YOUTH HUBS & DROP-IN
+  {name:"Youth Arts and Recreation Centre (Youth ARC)",cats:["social","afterhours"],tags:["12-25","City of Hobart","free drop-in","behind City Hall"],blurb:"Council-run drop-in behind Hobart City Hall — music, art, games, a place to just exist without spending money. Hours vary by term; check the current program.",address:"1 Market Pl, Hobart",phone:"0438 079 588"},
+  {name:"Glenorchy Youth Hub",cats:["social","afterhours","community"],tags:["new 2026","Glenorchy CBD","Terry St","workshops, events, drop-in"],blurb:"Brand new council hub (soft-opened April 2026, fully opening July 2026) in the former Salvation Army building in Terry St, Glenorchy CBD — workshops, events, casual drop-in, music, art, and gaming. Open to all.",address:"Terry St, Glenorchy CBD",web:"gcc.tas.gov.au/glenorchy-youth-hub"},
+  {name:"Clarence Youth Services (Eastern Shore)",cats:["social","afterhours","sport"],tags:["12-24","Rokeby","outreach across eastern shore","skate parks & basketball"],blurb:"City of Clarence youth workers run the Rokeby Youth Centre (indoor basketball, skate park, art spaces) plus outreach across eastern shore skate parks, school holiday programs, a wood and metal workshop, and street art programs.",address:"Rokeby Youth Centre",phone:"(03) 6247 1230",web:"ccc.tas.gov.au/explore/community/youth-services"},
+  {name:"Hobart PCYC",cats:["social","afterhours","sport"],tags:["low cost","gym & martial arts","gymnastics","evenings & weekends"],blurb:"Low-cost gym, boxing, Muay Thai, judo, karate, and gymnastics — open most evenings and weekends. Casual visits available before committing to membership. Core focus is at-risk and disadvantaged young people.",phone:"(03) 6107 9206",web:"hobartpcyc.org.au"},
+  {name:"Kingborough Community Hub / YAK",cats:["social","afterhours","lgbtqia"],tags:["14-25","Kingborough","fortnightly","LGBTQIA+ events"],blurb:"Youth Action Kingborough (YAK) meets fortnightly — zine-making, LGBTQIA+ quiz nights, soup for Loui's Van, and community advocacy. Real youth voice, not a token committee.",address:"Kingborough Community Hub",phone:"(03) 6211 8200"},
+  {name:"Edge Radio 99.3FM",cats:["social","education"],tags:["15-30","volunteer","media training","free"],blurb:"Tasmania's only youth community radio station, based at UTAS Hobart. Free media training and volunteer or internship opportunities — go from listener to broadcaster.",web:"edgeradio.org.au"},
+  {name:"CREATE Foundation Tasmania",cats:["social"],tags:["care-experienced youth","peer connection","advocacy"],blurb:"For young people with kinship, foster, or residential care experience — peer connection, fun activities, new skills, and a voice in systems that affect care-experienced people.",phone:"(03) 6223 7749",web:"create.org.au"},
+  {name:"Libraries Tasmania",cats:["social","education","financial"],tags:["free","computer & wifi","events","every suburb"],blurb:"Free to join, free internet and computers, warm and open spaces across all suburbs. Libraries also run community events, reading and digital programs — extremely low-barrier and almost always welcoming.",web:"libraries.tas.gov.au"},
+  {name:"Youth Advisory Squad (YAS) — City of Hobart",cats:["social","community"],tags:["12-25","monthly","leadership & advocacy"],blurb:"City of Hobart's youth advisory group — shape council decisions, develop youth-focused projects, build leadership and communication skills. Meets monthly at Youth ARC.",web:"hobartcity.com.au"},
+
+  // SPORT
+  {name:"Healthy Hobart Program",cats:["sport"],tags:["100% free","seasonal","outdoors & indoors"],blurb:"City of Hobart's free seasonal program of sport and movement — yoga, walking groups, fitness classes, and more across the year. No booking, no cost, just turn up. Download the current schedule from hobartcity.com.au.",web:"hobartcity.com.au (search 'Healthy Hobart')"},
+  {name:"Southern Touch Football",cats:["sport","social"],tags:["come-and-try days","Howrah","all skill levels"],blurb:"Southern Tasmania's touch football association at Wentworth Park, Howrah — Come n' Try days, school clinics, and competitions for all ages and levels.",address:"Wentworth Park, Howrah"},
+  {name:"Clarence Youth Centre — sport & skate",cats:["sport","social"],tags:["eastern shore","indoor basketball","skate park","free to use"],blurb:"The Rokeby Youth Centre has an indoor basketball court, skate park, outdoor playgrounds, and exercise spaces — used for youth programs and general recreation.",address:"Rokeby"},
+
+  // COMMUNITY
+  {name:"Neighbourhood Houses Tasmania",cats:["community","food","social","financial"],tags:["community-run","every suburb","free/low cost"],blurb:"Run by communities, for communities — each house is different but most offer cheap or free meals, community gardens, low-cost courses, and a warm space to land. Often the best-kept secret in any given suburb.",web:"neighbourhoodhouses.tas.gov.au"},
+  {name:"Salamanca Market",cats:["community","social"],tags:["every Saturday","free to wander","waterfront"],blurb:"Weekly Saturday market on the waterfront — free to walk through, full of food, music, and people. A reliable, no-pressure place to spend a Saturday morning.",web:"salamancamarket.com.au"},
+  {name:"Tasmanian Youth Forum (TYF)",cats:["community","social"],tags:["12-25","statewide","annual consultation"],blurb:"One of Tasmania's largest youth consultation events — a genuine chance to be heard on issues affecting young people across the state.",web:"ynot.org.au"},
+];
+
+const CATEGORIES = [
+  {id:"all", label:"All"},
+  {id:"crisis", label:"Crisis & urgent"},
+  {id:"health", label:"Health"},
+  {id:"sexual-health", label:"Sexual & reproductive"},
+  {id:"drug-alcohol", label:"Drug & alcohol"},
+  {id:"family-violence", label:"Family violence"},
+  {id:"counselling", label:"Free counselling"},
+  {id:"lgbtqia", label:"LGBTQIA+"},
+  {id:"multicultural", label:"Multicultural"},
+  {id:"mens", label:"Men's health"},
+  {id:"housing", label:"Housing"},
+  {id:"food", label:"Food"},
+  {id:"clothing", label:"Clothing"},
+  {id:"financial", label:"Financial support"},
+  {id:"education", label:"Education & work"},
+  {id:"social", label:"Social & belonging"},
+  {id:"afterhours", label:"After hours"},
+  {id:"sport", label:"Free sport"},
+  {id:"community", label:"Community"},
+];
+
+let activeCat = "all";
+let emergencyOnly = false;
+let searchTerm = "";
+
+const catNav = document.getElementById("catNav");
+const grid = document.getElementById("grid");
+const resultsMeta = document.getElementById("resultsMeta");
+const searchInput = document.getElementById("search");
+const emergencyToggle = document.getElementById("emergencyToggle");
+
+function counts(){
+  const c = {};
+  CATEGORIES.forEach(cat=>c[cat.id]=0);
+  DATA.forEach(item=>{
+    c.all++;
+    item.cats.forEach(cat=>{ if(c[cat]!==undefined) c[cat]++; });
+  });
+  return c;
+}
+
+function renderNav(){
+  const c = counts();
+  catNav.innerHTML = "";
+  CATEGORIES.forEach(cat=>{
+    const btn = document.createElement("button");
+    btn.className = "chip" + (activeCat===cat.id?" active":"");
+    btn.innerHTML = `${cat.label} <span class="count">${c[cat.id]}</span>`;
+    btn.addEventListener("click",()=>{
+      activeCat = cat.id;
+      renderNav();
+      render();
+    });
+    catNav.appendChild(btn);
+  });
+}
+
+function matchesSearch(item,term){
+  if(!term) return true;
+  const haystack = [item.name,item.blurb,...(item.tags||[]),...(item.cats||[]),item.address||"",item.web||""].join(" ").toLowerCase();
+  return term.toLowerCase().split(/\s+/).every(w=>haystack.includes(w));
+}
+
+function render(){
+  let items = DATA.filter(item=>{
+    if(emergencyOnly && !item.cats.includes("crisis")) return false;
+    if(activeCat!=="all" && !item.cats.includes(activeCat)) return false;
+    if(!matchesSearch(item,searchTerm)) return false;
+    return true;
+  });
+
+  const catLabel = activeCat!=="all" ? " · " + CATEGORIES.find(c=>c.id===activeCat).label : "";
+  resultsMeta.textContent = `${items.length} service${items.length===1?"":"s"}${catLabel}${searchTerm ? ` matching "${searchTerm}"`:""}`;
+  grid.innerHTML = "";
+
+  if(items.length===0){
+    grid.innerHTML = `<div class="no-results">Nothing matches — try a broader term, or tap All to reset.</div>`;
+    return;
+  }
+
+  items.forEach(item=>{
+    const card = document.createElement("div");
+    card.className = "card";
+    const tagsHtml = (item.tags||[]).map(t=>`<span class="tag">${t}</span>`).join("");
+    let metaHtml = "";
+    if(item.address) metaHtml += `<div><span class="icon">📍</span>${item.address}</div>`;
+    if(item.phone) metaHtml += `<div><span class="icon">📞</span>${item.phone}</div>`;
+    if(item.web) metaHtml += `<div><span class="icon">🔗</span>${item.web}</div>`;
+    card.innerHTML = `
+      <div class="card-tags">${tagsHtml}</div>
+      <h3>${item.name}</h3>
+      <p class="blurb">${item.blurb}</p>
+      ${metaHtml?`<div class="meta">${metaHtml}</div>`:""}
+    `;
+    grid.appendChild(card);
+  });
+}
+
+searchInput.addEventListener("input",e=>{
+  searchTerm = e.target.value.trim();
+  render();
+});
+
+emergencyToggle.addEventListener("click",()=>{
+  emergencyOnly = !emergencyOnly;
+  emergencyToggle.classList.toggle("active",emergencyOnly);
+  if(emergencyOnly){ activeCat="all"; renderNav(); }
+  render();
+});
+
+renderNav();
+render();
+</script>
+</body>
+</html>
